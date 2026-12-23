@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>מוסא אל-פול: המשחק</title>
+  <meta name="claude:search" content="משחק דו-ממדי בעברית בסגנון אנימה יפנית ופיקסל ארט, על חייו של משה לוי נחום, מייסד דפוס מל״ן. ארבעה פרקים: ריצה וקפיצות בדרך מתימן, מכירת פול ותפיסת אותיות, סידור אותיות בבית דפוס, וחלוקת עיתונים על הגגות. Hebrew pixel art anime platformer.">
+  <meta name="theme-color" content="#1a1430">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="cv" role="img" aria-label="זירת המשחק"></canvas>
+
+  <div id="hud" hidden>
+    <div class="box"><span id="hearts" aria-label="לבבות"></span></div>
+    <div class="box" id="goal"></div>
+    <div class="box"><span id="pts">0</span> אותיות</div>
+    <span class="grow"></span>
+    <button id="bMute" class="ib" aria-label="השתקה" aria-pressed="false"><i class="i-snd"></i></button>
+    <button id="bPause" class="ib" aria-label="השהיה"><i class="i-pause"></i></button>
+  </div>
+
+  <div id="touch" dir="ltr" hidden>
+    <button data-k="L" aria-label="שמאלה"><i class="ar l"></i></button>
+    <button data-k="R" aria-label="ימינה"><i class="ar r"></i></button>
+    <span class="grow"></span>
+    <button data-k="T" id="tThrow" class="act">זרוק</button>
+    <button data-k="J" id="tJump" class="act red">קפוץ</button>
+  </div>
+
+  <div id="panel" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <main id="ov"></main>
+
+  <script src="game.js"></script>
+</body>
+</html>
