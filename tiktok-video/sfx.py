@@ -18,9 +18,9 @@ def glitch(d):
         s=[np.sign(np.sin(2*np.pi*f*t)),np.repeat(rg.uniform(-1,1,m//18+1),18)[:m],np.sin(2*np.pi*f*t)*np.sign(np.sin(2*np.pi*55*t)),np.zeros(m)][k]
         x[i:i+m]=s[:n-i]; i+=m
     x=band(x,60,9000); f=int(.004*SR); x[:f]*=np.linspace(0,1,f); x[-f:]*=np.linspace(1,0,f); return x
-for i in range(27): add(.2+(i+1)/27*1.25,key(),.55)
-for i in range(10): add(1.8+(i+1)/10*.32,key(),.8)
-for t,d,g in [(1.72,.12,.16),(2.12,.16,.24),(2.8,.36,.26),(14.78,.4,.09),(19.0,.32,.24),(20.05,.12,.12),(21.6,.1,.1),(22.0,.12,.1)]: add(t,glitch(d),g)
+for i in range(27): add(.12+(i+1)/27*1.58,key(),.55)
+for i in range(10): add(2.0+(i+1)/10*.35,key(),.8)
+for t,d,g in [(1.92,.12,.16),(2.35,.13,.18),(2.83,.33,.24),(14.78,.4,.09),(19.0,.32,.24),(20.05,.12,.12),(21.6,.1,.1),(22.0,.12,.1)]: add(t,glitch(d),g)
 for t in np.arange(9.05,10.95,.105): add(t+rg.uniform(-.02,.02),key(),.2)
 for i in range(20): add(17.85+(i+1)/20*.45,key(),.35)
 # כיבוי טלוויזיה: מתג, צניחת צליל, פריקה סטטית

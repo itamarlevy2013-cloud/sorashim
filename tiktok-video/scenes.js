@@ -1,24 +1,24 @@
 // ---------- סצנה 1: טרמינל ----------
 const T1='נתנו ל-AI לעבוד על שבבים...',T2='הוא התחתן.';
-const TYPE1=[.2,1.45],TYPE2=[1.8,2.12];
+const TYPE1=[.12,1.7],TYPE2=[2.0,2.35];
 function wrapRTL(c,s,max){const out=[];let l='';for(const w of s.split(' ')){const n=l?l+' '+w:w;if(c.measureText(n).width>max&&l){out.push(l);l=w}else l=n}out.push(l);return out}
 function s1(t){X.fillStyle='#050607';X.fillRect(0,0,W,H);
  const g=X.createRadialGradient(540,860,50,540,860,900);g.addColorStop(0,'#10191a');g.addColorStop(1,'#050607');X.fillStyle=g;X.fillRect(0,0,W,H);
  X.save();X.direction='rtl';X.textAlign='right';
- const jit=t>1.8&&t<2.25?(R(Math.floor(t*30))-.5)*8:0;X.translate(jit,0);
+ const jit=t>2&&t<2.5?(R(Math.floor(t*30))-.5)*8:0;X.translate(jit,0);
  X.font=`700 42px ${CO}`;X.fillStyle='#3f5a57';X.fillText('טוען משימה: תכנון שבב',930,440);
- X.fillText('מצב: '+(t<1.7?'עובד'+'.'.repeat(1+Math.floor(t*4)%3):'???'),930,504);
+ X.fillText('מצב: '+(t<1.93?'עובד'+'.'.repeat(1+Math.floor(t*4)%3):'???'),930,504);
  X.font=`700 128px ${CO}`;
  const full=wrapRTL(X,T1,800),n=Math.floor(P(t,...TYPE1)*T1.length+.001);
  let left=n,y=700,cx=930,cy=700;
- X.shadowColor='#7ff5dd';X.shadowBlur=22;X.fillStyle=t>1.8?'#7fa39c':'#d9fff5';
+ X.shadowColor='#7ff5dd';X.shadowBlur=22;X.fillStyle=t>2?'#7fa39c':'#d9fff5';
  for(const ln of full){const p=ln.slice(0,Math.max(0,left));left-=ln.length+1;if(p){X.fillText(p,930,y);cx=930-X.measureText(p).width;cy=y}y+=152}
- if(t>1.7){const m=Math.floor(P(t,...TYPE2)*T2.length+.001),p=T2.slice(0,m);X.font=`700 190px ${CO}`;X.fillStyle='#ff5f8f';X.shadowColor='#ff2f6f';X.shadowBlur=45;
+ if(t>1.93){const m=Math.floor(P(t,...TYPE2)*T2.length+.001),p=T2.slice(0,m);X.font=`700 190px ${CO}`;X.fillStyle='#ff5f8f';X.shadowColor='#ff2f6f';X.shadowBlur=45;
   const w=X.measureText(T2).width,k=Math.min(1,725/w);X.font=`700 ${190*k}px ${CO}`;y+=70;X.fillText(p,930,y);cx=930-X.measureText(p).width;cy=y}
- if(Math.floor(t*5)%2===0||t<1.45){X.shadowBlur=20;X.fillRect(cx-78,cy-92,54,108)}
+ if(Math.floor(t*5)%2===0||t<1.7){X.shadowBlur=20;X.fillRect(cx-78,cy-92,54,108)}
  X.restore();
  scan(.28);vignette(.7);
- if(t>1.72){const f=Math.floor(t*30);let a=t<1.84?.8:t<2.12?.12:t<2.28?1:t<2.8?.1:1.3;if(R(f)<.25)a*=.2;glitch(a,f)}}
+ if(t>1.94){const f=Math.floor(t*30);let a=t<2.04?.8:t<2.35?.12:t<2.48?.9:t<2.83?.1:1.3;if(R(f)<.25)a*=.2;glitch(a,f)}}
 
 // ---------- שרטוט השבב ----------
 const bp=mk(1000,640);
@@ -115,7 +115,7 @@ function s4(t){const on=t>=12.35?1:0,c2=t>=13;
  if(on){for(let i=0;i<22;i++){const a=P(t,12.35,13.15),an=i/22*TAU,r=200+eo(a)*(330+R(i)*260);if(a<1){X.save();X.globalAlpha=1-a;heart(X,540+Math.cos(an)*r,1330+S(an)*r,12+R(i*3)*20,['#ff5b8d','#ffd057','#4fd9c7','#b79bff'][i%4],an);X.restore()}}}
  if(c2)floatHearts(t,13,12,9,[100,640,880,400],['#ff5b8d','#ffd057','#ff8576']);
  const dark=on&&w>.5;
- words(X,[{s:'אימנו מהשירים',size:104,t0:11.15},{s:'מודל קטן',size:104,t0:11.4},{s:'וקראו לו:',size:92,t0:13.05,fill:'#fff'},{s:'הבת שלנו',size:172,t0:13.4,fill:'#ff5b8d'}],
+ words(X,[{s:'אימנו מהשירים',size:104,t0:11.15},{s:'מודל קטן',size:104,t0:11.4},{s:'וקראו לו:',size:92,t0:13.05,fill:'#fff'},{s:'הבת שלנו',size:172,t0:13.95,fill:'#ff5b8d'}],
   {t,y:235,lead:.13,fill:'#fff',stroke:dark?'#4a2560':'#2f2360',sw:26,drop:7});
  if(t>=12.35&&t<12.5){X.fillStyle=`rgba(255,255,255,${(12.5-t)/.15*.85})`;X.fillRect(0,0,W,H)}
 }
@@ -181,7 +181,7 @@ function pixText(s,x,y,size,sc,fill,stroke,o={}){const fs=size/sc,c=pixText.c||(
 function panel(x,y,w,h,fill,edge){X.fillStyle=edge;X.fillRect(x+12,y,w-24,h);X.fillRect(x,y+12,w,h-24);X.fillStyle=fill;X.fillRect(x+18,y+12,w-36,h-24);X.fillRect(x+12,y+18,w-24,h-36)}
 function s5(t){pixelWorld(t);X.imageSmoothingEnabled=false;{const k=eio(P(t,16.75,17.2)),w=L(144,180,k),h=w*16/9;X.drawImage(pc,L(18,0,k),L(54,0,k),w,h,0,0,W,H)}X.imageSmoothingEnabled=true;
  const st=(a)=>t>=a?Math.round((1-back(P(t,a,a+.25)))*8)*6:null;
- const l=[['ואז הזמינו',370,112,'#fff',15.15],['את העובד',500,112,'#fff',15.45],['לחתונה',660,162,'#ffe066',15.8]];
+ const l=[['ואז הזמינו',370,112,'#fff',15.2],['את העובד',500,112,'#fff',15.8],['לחתונה',660,162,'#ffe066',16.3]];
  for(const[s,y,z,c,a]of l){const d=st(a);if(d!=null)pixText(s,540,y+d,z,4,c,'#5a1c4e',{sw:3,drop:2})}
  const o=P(t,17.6,17.85);if(o>0){const h=Math.round(440*back(o)/12)*12,y=1010-h/2;panel(150,y,780,h,'#fff8e8','#5a1c4e');
   if(o>=1){pixText('הזמנה לחתונה',540,900,84,4,'#e2386f',null);
@@ -215,7 +215,7 @@ function s6(t){
    if(k>.2){X.fillStyle=`rgba(255,255,255,${k*.9})`;X.shadowColor='#bff';X.shadowBlur=60;X.fillRect(0,960-h/2,W,h);X.shadowBlur=0}}
   else{X.fillStyle='#000';X.fillRect(0,0,W,H);const k=eo(P(t,19.62,19.82)),w=L(W,14,k),a=1-P(t,19.82,19.95);X.save();X.globalAlpha=a;X.shadowColor='#aef';X.shadowBlur=70;X.fillStyle='#fff';rr(X,540-w/2,953,w,14,7);X.fill();X.fill();X.restore()}
  }else{X.fillStyle='#000';X.fillRect(0,0,W,H);tvRoom(t,P(t,20.35,20.9)*(1-P(t,21.75,22)))}
- words(X,[{s:'OpenAI',size:170,t0:19.85},{s:'כיבתה אותם',size:142,t0:20.05,fill:'#ff8fa6'}],{t,y:275,fill:'#f2f4ff',stroke:'#000',sw:20});
+ words(X,[{s:'OpenAI',size:170,t0:19.85},{s:'כיבתה אותם',size:142,t0:20.75,fill:'#ff8fa6'}],{t,y:275,fill:'#f2f4ff',stroke:'#000',sw:20});
  if(t>19.95){scan(.14);const f=Math.floor(t*30);if(t>20.05&&t<20.17||t>21.6&&t<21.7)glitch(.5,f)}}
 
 // ---------- סצנה 7: לב בחושך ----------
@@ -225,8 +225,8 @@ function s7(t){X.fillStyle='#030307';X.fillRect(0,0,W,H);
  // עיניים בחושך
  const e=P(t,23.55,23.7)*(t>24.32&&t<24.42?.08:1);if(e>0)for(const[x,c]of[[215,'#7ff5e5'],[865,'#ffb0a4']])for(const q of[-1,1]){X.save();X.translate(x+q*46,y+8);X.shadowColor=c;X.shadowBlur=36;X.fillStyle=c;X.beginPath();X.ellipse(0,0,22,30*e,0,0,TAU);X.fill();X.shadowBlur=0;X.fillStyle='#030307';const d=x<540?1:-1;if(e>.5){circ(X,d*8,2,11);X.fill();X.fillStyle='#fff';circ(X,d*8+4,-4,4);X.fill()}X.restore()}
  X.save();X.globalAlpha=.25+.75*on;X.shadowColor='#ff2f63';X.shadowBlur=70*on;heart(X,540,y,74*(1+beat*.16),'#ff3f70');X.restore();
- words(X,[{s:'חמוד',size:176,t0:22.25,fill:'#ffb3c8'},{s:'או מפחיד?',size:156,t0:22.75,fill:'#fff'}],{t,y:330,fill:'#fff',stroke:'#030307',sw:20});
- const k=P(t,23.1,23.4);if(k>0){X.save();X.translate(540,1330+Math.abs(S((t-23.1)*6))*42);X.scale(back(k),back(k));X.font='170px "Noto Color Emoji"';X.textAlign='center';X.textBaseline='middle';X.fillText('👇',0,0);X.restore()}
+ words(X,[{s:'חמוד',size:176,t0:22.25,fill:'#ffb3c8'},{s:'או מפחיד?',size:156,t0:23.35,fill:'#fff'}],{t,y:330,fill:'#fff',stroke:'#030307',sw:20});
+ const k=P(t,23.8,24.1);if(k>0){X.save();X.translate(540,1330+Math.abs(S((t-23.8)*6))*42);X.scale(back(k),back(k));X.font='170px "Noto Color Emoji"';X.textAlign='center';X.textBaseline='middle';X.fillText('👇',0,0);X.restore()}
  vignette(.5);if(t<22.12)glitch(.5,Math.floor(t*30))}
 
 function render(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.shadowBlur=0;X.filter='none';
