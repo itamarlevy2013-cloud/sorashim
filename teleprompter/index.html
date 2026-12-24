@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>טלפרומפטר</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark;--ink:#fff;--panel:#17191d;--line:#ffffff2e;--rec:#ff3b30;--cue:#ffd84d;--size:34px;
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  font:16px/1.5 system-ui,-apple-system,"Noto Sans Hebrew",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid #6cb8ff;outline-offset:3px}
+
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
+
+/* חלון הקריאה צמוד לראש המסך, מתחת לעדשה */
+#prompt{position:fixed;inset:0 0 auto;height:calc(var(--top) + 42vh);height:calc(var(--top) + 42dvh);
+  padding-top:calc(var(--top) + 6px);background:linear-gradient(#000c 0,#000a 65%,#0000);pointer-events:none}
+#window{height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,#0000);mask-image:linear-gradient(#000 78%,#0000)}
+#text{width:min(88%,560px);margin:0 auto;font-size:var(--size);line-height:1.35;font-weight:700;text-align:center;
+  text-shadow:0 1px 4px #000;overflow-wrap:anywhere;will-change:transform}
+#text p{margin:0 0 .35em}
+#text p:last-child{margin:0}
+#text .cue{color:var(--cue);font-size:.68em;font-weight:500}
+
+#count{position:fixed;inset:0;display:grid;place-items:center;font-size:42vmin;font-weight:800;text-shadow:0 4px 30px #000c;pointer-events:none}
+
+#bar{position:fixed;inset:auto 0 0;padding:44px 16px calc(var(--bottom) + 16px);background:linear-gradient(#0000,#000c 45%);display:grid;gap:16px}
+.steps{display:flex;gap:10px;justify-content:center}
+.step{flex:0 1 210px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#000a;border:1px solid var(--line);border-radius:14px;text-align:center}
+.step button{height:52px;background:none;font-size:26px;line-height:1}
+.step span{font-size:13px;line-height:1.25}
+.step b{display:block;font-size:15px;white-space:nowrap}
+.main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+#edit{justify-self:start;min-height:48px;padding:0 16px;background:#000a;border:1px solid var(--line);border-radius:14px}
+#go{width:92px;height:92px;border-radius:50%;background:var(--rec);border:5px solid #fff;font-weight:800;font-size:17px}
+#go.on{background:#fff;color:#b3150c;border-color:var(--rec)}
+#time{justify-self:end;font-size:18px;font-variant-numeric:tabular-nums;direction:ltr}
+#time.on::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rec);margin-right:7px}
+
+.sheet{position:fixed;inset:0;background:var(--panel);display:flex;flex-direction:column;gap:14px;
+  padding:calc(var(--top) + 20px) 20px calc(var(--bottom) + 20px);overflow:auto}
+.sheet>*{width:100%;max-width:620px;margin-inline:auto}
+h1{font-size:28px;line-height:1.15;margin:0 auto}
+.sheet p{margin:0 auto;color:#d3d6dc}
+textarea{flex:1;min-height:150px;resize:none;background:#0b0c0e;border:1px solid #ffffff4d;border-radius:14px;padding:14px;font-size:18px;line-height:1.55}
+.big{min-height:56px;border-radius:14px;background:#fff;color:#111;font-weight:800;font-size:18px;flex:none;
+  display:grid;place-items:center;text-decoration:none}
+.plain{min-height:50px;border-radius:14px;background:none;border:1px solid #ffffff59;flex:none;display:grid;place-items:center;text-decoration:none;color:#fff}
+#result video{flex:1 1 200px;min-height:0;object-fit:contain;background:#000;border-radius:14px}
+#msg{position:fixed;inset:auto 16px calc(var(--bottom) + 215px);background:#fff;color:#111;border-radius:14px;padding:14px 16px;text-align:center}
+#msg button{display:block;margin:10px auto 0;min-height:44px;padding:0 20px;border-radius:12px;background:#111;color:#fff}
+@media(orientation:landscape) and (max-height:500px){
+  #bar{padding-top:10px;gap:8px}#go{width:68px;height:68px;font-size:14px}#prompt{height:45vh}
+}
+</style>
+</head>
+<body>
+<video id="cam" autoplay muted playsinline aria-label="תצוגת המצלמה הקדמית"></video>
+<div id="prompt"><div id="window"><div id="text"></div></div></div>
+<div id="count" role="status" hidden></div>
+
+<div id="bar">
+  <div class="steps">
+    <div class="step" role="group" aria-label="מהירות גלילה">
+      <button id="fast" aria-label="מהר יותר">+</button><span>מהירות<b id="speedOut"></b></span><button id="slow" aria-label="לאט יותר">−</button>
+    </div>
+    <div class="step" role="group" aria-label="גודל טקסט">
+      <button id="larger" aria-label="הגדלת הטקסט">+</button><span>טקסט<b id="sizeOut"></b></span><button id="smaller" aria-label="הקטנת הטקסט">−</button>
+    </div>
+  </div>
+  <div class="main">
+    <button id="edit">תסריט</button>
+    <button id="go" disabled>התחלה</button>
+    <span id="time">0:00</span>
+  </div>
+</div>
+
+<div id="msg" role="alert" hidden><span></span><button>ניסיון נוסף</button></div>
+
+<section id="editor" class="sheet" hidden>
+  <h1>התסריט שלך</h1>
+  <p>שורה בסוגריים מרובעים, כמו [לחייך למצלמה], תוצג כהוראת צילום בצהוב. שום טקסט לא נכנס לסרטון.</p>
+  <textarea id="script" aria-label="תסריט" placeholder="הדביקו כאן את התסריט"></textarea>
+  <button id="done" class="big">שמירה והמשך למצלמה</button>
+</section>
+
+<section id="result" class="sheet" hidden>
+  <h1>הסרטון מוכן</h1>
+  <video id="play" controls playsinline></video>
+  <p id="hint"></p>
+  <button id="share" class="big">שמירה לטלפון</button>
+  <a id="down" class="big">הורדת הסרטון</a>
+  <button id="again" class="plain">צילום חדש</button>
+</section>
+
+<script>
+{
+const DEFAULT_SCRIPT = '';      // תסריט התחלתי, אם רוצים להטמיע אחד בדף
+const BASE_SECONDS = 35;        // משך הגלילה במהירות ×1
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return localStorage.getItem('tp-' + k) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('tp-' + k, v) } catch {} }
+};
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+let script = store.get('script', DEFAULT_SCRIPT);
+let speed = clamp(+store.get('speed', 1) || 1, .5, 2);
+let size = clamp(+store.get('size', 34) || 34, 20, 64);
+let state = 'idle';             // idle | count | rec | saving
+let progress = 0, raf = 0, last = 0, startedAt = 0, timer = 0;
+let stream, recorder, file, url, saved = true, lock;
+
+/* ---------- טקסט וגלילה ---------- */
+function renderText() {
+  $('text').replaceChildren(...script.split('\n').filter(l => l.trim()).map(l => {
+    const p = document.createElement('p');
+    p.dir = 'auto';
+    for (const part of l.trim().split(/(\[[^\]]*\])/).filter(Boolean)) {
+      const s = document.createElement('span');
+      if (part[0] === '[' && part.endsWith(']')) s.className = 'cue';
+      s.textContent = part;
+      p.append(s);
+    }
+    return p;
+  }));
+  place();
+}
+// progress הוא חלק יחסי, ולכן שינוי גודל באמצע הגלילה לא מאבד את המקום ולא משנה את המשך
+function place() {
+  const line = size * 1.35, travel = Math.max(0, $('text').offsetHeight - line);
+  $('text').style.transform = `translate3d(0,${line * .6 - progress * travel}px,0)`;
+}
+function tick(now) {
+  progress = Math.min(1, progress + (now - last) / 1000 * speed / BASE_SECONDS);
+  last = now;
+  place();
+  $('time').textContent = clock((now - startedAt) / 1000);
+  raf = requestAnimationFrame(tick);
+}
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function showSettings() {
+  document.documentElement.style.setProperty('--size', size + 'px');
+  $('sizeOut').textContent = size;
+  $('speedOut').textContent = `${Math.round(BASE_SECONDS / speed)} שנ׳`;
+  store.set('size', size); store.set('speed', speed);
+  place();
+}
+const setSpeed = d => { speed = clamp(Math.round((speed + d) * 10) / 10, .5, 2); showSettings() };
+const setSize = d => { size = clamp(size + d, 20, 64); showSettings() };
+$('fast').onclick = () => setSpeed(.1);
+$('slow').onclick = () => setSpeed(-.1);
+$('larger').onclick = () => setSize(2);
+$('smaller').onclick = () => setSize(-2);
+
+/* ---------- מצלמה ---------- */
+function message(text) {
+  $('msg').hidden = !text;
+  $('msg').firstElementChild.textContent = text || '';
+}
+let opening = false;
+async function openCamera() {
+  if (opening) return;
+  if (stream?.active && stream.getTracks().every(t => t.readyState === 'live')) return;
+  opening = true;
+  $('go').disabled = true;
+  message('');
+  stream?.getTracks().forEach(t => t.stop());
+  try {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('unsupported');
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+      audio: true
+    });
+    $('cam').srcObject = stream;
+    $('cam').play().catch(() => {});
+    $('go').disabled = false;
+  } catch (e) {
+    message(
+      e.name === 'NotAllowedError' ? 'אין גישה למצלמה או למיקרופון. צריך לאשר את שניהם בהגדרות האתר בדפדפן ולנסות שוב.' :
+      e.name === 'NotFoundError' ? 'לא נמצאו מצלמה ומיקרופון במכשיר.' :
+      e.name === 'NotReadableError' ? 'המצלמה תפוסה באפליקציה אחרת. סגרו אותה ונסו שוב.' :
+      'המצלמה לא נפתחה. פתחו את הקישור ישירות ב-Safari או ב-Chrome, ולא מתוך אפליקציה אחרת.');
+  } finally { opening = false }
+}
+$('msg').lastElementChild.onclick = openCamera;
+
+/* ---------- צילום ---------- */
+function setState(s) {
+  state = s;
+  const busy = s !== 'idle';
+  $('go').textContent = busy ? 'עצירה' : 'התחלה';
+  $('go').classList.toggle('on', busy);
+  $('time').classList.toggle('on', s === 'rec');
+  $('go').disabled = s === 'saving';
+  $('edit').disabled = busy;
+}
+$('go').onclick = () => state === 'idle' ? countdown() : stop();
+
+function countdown() {
+  if (!script.trim()) return openEditor();
+  progress = 0; place();
+  $('time').textContent = '0:00';
+  setState('count');
+  navigator.wakeLock?.request('screen').then(l => { state === 'idle' ? l.release() : lock = l }).catch(() => {});
+  let n = 3;
+  $('count').textContent = n; $('count').hidden = false;
+  timer = setInterval(() => {
+    if (--n) $('count').textContent = n;
+    else { clearInterval(timer); $('count').hidden = true; record() }
+  }, 1000);
+}
+function record() {
+  const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+    .find(t => MediaRecorder.isTypeSupported(t));
+  // מוקלט זרם המצלמה עצמו ולא המסך, ולכן הטקסט לא יכול להופיע בסרטון
+  const chunks = [];
+  try {
+    recorder = new MediaRecorder(stream, { ...(type && { mimeType: type }), videoBitsPerSecond: 8e6, audioBitsPerSecond: 128e3 });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => { halt(); finish(chunks, recorder.mimeType || type || 'video/mp4') };
+    recorder.start();
+  } catch {
+    halt(); setState('idle');
+    return message('ההקלטה לא התחילה. נסו שוב.');
+  }
+  setState('rec');
+  last = startedAt = performance.now();
+  raf = requestAnimationFrame(tick);
+}
+function halt() {
+  cancelAnimationFrame(raf);
+  lock?.release().catch(() => {}); lock = null;
+}
+function stop() {
+  if (state === 'count') {
+    clearInterval(timer); $('count').hidden = true;
+    halt(); setState('idle');
+  } else if (state === 'rec') {
+    setState('saving'); halt();
+    if (recorder.state !== 'inactive') recorder.stop();
+  }
+}
+function finish(chunks, type) {
+  setState('idle');
+  progress = 0; place();
+  if (!chunks.length) return message('ההקלטה יצאה ריקה. נסו שוב.');
+  const base = type.split(';')[0], ext = base.includes('mp4') ? 'mp4' : 'webm';
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  file = new File(chunks, `video-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${ext}`, { type: base });
+  url = URL.createObjectURL(file);
+  saved = false;
+  $('play').src = url;
+  $('down').href = url; $('down').download = file.name;
+
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let canShare = false;
+  try { canShare = !!navigator.canShare?.({ files: [file] }) } catch {}
+  const viaShare = ios && canShare;
+  $('share').hidden = !viaShare;
+  $('down').className = viaShare ? 'plain' : 'big';
+  $('down').textContent = viaShare ? 'הורדה לקבצים' : 'שמירה לטלפון';
+  $('hint').textContent = viaShare ? 'לחצו על שמירה ובחרו "שמור וידאו". הסרטון יישמר בתמונות.' : 'הסרטון יישמר בתיקיית ההורדות של הטלפון.';
+  $('again').textContent = 'צילום חדש';
+  $('result').hidden = false;
+}
+$('share').onclick = async () => {
+  try { await navigator.share({ files: [file] }); saved = true }
+  catch (e) { if (e.name !== 'AbortError') $('hint').textContent = 'השמירה לא הצליחה. נסו "הורדה לקבצים".' }
+};
+$('down').addEventListener('click', () => { saved = true });
+let armed = 0;
+$('again').onclick = () => {
+  if (!saved && Date.now() - armed > 4000) {
+    armed = Date.now();
+    $('again').textContent = 'הסרטון עוד לא נשמר. לחיצה נוספת תמחק אותו';
+    return;
+  }
+  armed = 0;
+  $('play').pause(); $('play').removeAttribute('src'); $('play').load();
+  URL.revokeObjectURL(url); file = null; saved = true;
+  $('result').hidden = true;
+  $('time').textContent = '0:00';
+  openCamera();
+};
+
+/* ---------- עריכת התסריט ---------- */
+function openEditor() { $('script').value = script; $('editor').hidden = false }
+$('edit').onclick = openEditor;
+$('script').oninput = () => store.set('script', $('script').value);
+$('done').onclick = () => {
+  script = $('script').value;
+  if (!script.trim()) return $('script').focus();
+  store.set('script', script);
+  $('editor').hidden = true;
+  progress = 0; renderText();
+  openCamera();
+};
+
+/* ---------- מעבר לרקע, סיבוב מסך ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stop();
+  else if ($('editor').hidden && $('result').hidden) openCamera();
+});
+addEventListener('beforeunload', e => { if (!saved || state === 'rec') e.preventDefault() });
+addEventListener('resize', place);
+
+showSettings();
+renderText();
+script.trim() ? openCamera() : openEditor();
+}
+</script>
+</body>
+</html>
