@@ -34,10 +34,10 @@ def seg(a):
     subprocess.run(['ffmpeg','-v','error','-y','-threads','2']+cmd[:-1]+[o+'.tmp.mp4'],check=True); os.rename(o+'.tmp.mp4',o); return o
 with ThreadPoolExecutor(3) as e: L=list(e.map(seg,enumerate(S)))
 open(f'{W}/l.txt','w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in L))
-T=[('c1',.25,1.4),('c2',1.5,3.9),('c3',4.1,6.35),('c4',6.45,8.9),('c5',9.2,11.6),('c6',11.8,13.9),('c7',14.2,15.3),('c8',15.35,17.0),('c9',20.2,22.3),('c10',22.4,24.8),('c11',25.1,26.2),('c12',26.25,27.7),('c13',28.4,29.7)]
+T=[('c1',.4,1.5),('c2',1.52,3.9),('c3',4.25,6.4),('c4',6.45,8.8),('c5',9.7,11.7),('c6',11.85,13.9),('c7',14.2,15.25),('c8',15.3,17.0),('c9',20.4,22.2),('c10',22.25,24.8),('c11',25.25,26.1),('c12',26.15,27.7),('c13',28.25,29.9)]
 cmd=['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{W}/l.txt','-i',A]; fc='';p='0:v'
 for i,(n,a,b) in enumerate(T):
     cmd+=['-loop','1','-framerate','30','-t','30','-i',f'{W}/cap/{n}.png']
     fc+=f"[{i+2}:v]format=rgba,fade=in:st={a}:d=0.12:alpha=1,fade=out:st={b-.12}:d=0.12:alpha=1[c{i}];[{p}][c{i}]overlay=enable='between(t,{a},{b})'[v{i}];";p=f'v{i}'
 fc+=f'[{p}]noise=alls=5:allf=t,format=yuv420p[v]'
-subprocess.run(cmd+['-filter_complex',fc,'-map','[v]','-map','1:a','-af','loudnorm=I=-15:TP=-1.5:LRA=14','-ar','48000','-t','30','-r','30','-c:v','libx264','-crf','18','-preset','fast','-maxrate','14M','-bufsize','30M','-c:a','aac','-b:a','192k','-movflags','+faststart',O],check=True)
+subprocess.run(cmd+['-filter_complex',fc,'-map','[v]','-map','1:a','-af','loudnorm=I=-15:TP=-1.5:LRA=14','-ar','48000','-t','30','-r','30','-c:v','libx264','-crf','18','-preset','veryfast','-maxrate','14M','-bufsize','30M','-c:a','aac','-b:a','192k','-movflags','+faststart',O],check=True)
